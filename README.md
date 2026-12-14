@@ -98,7 +98,9 @@ stellar contract build --package splitstream-vault
 
 CI (`.github/workflows/ci.yml`) runs `cargo check`, `cargo test`,
 `cargo clippy -D warnings`, and `stellar contract build` on every push and PR
-to `main`.
+to `main`. A second workflow (`.github/workflows/malware-scan.yml`) runs
+`python3 scripts/malware_scan.py` on every push, on every PR, and weekly on
+`main`; see [SECURITY.md](./SECURITY.md#repository-malware-scan).
 
 ## Storage design
 

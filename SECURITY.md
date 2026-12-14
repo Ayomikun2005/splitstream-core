@@ -15,6 +15,28 @@ maintainer message) and include:
 We aim to acknowledge reports within 48 hours and to ship a fix (and, where
 relevant, a migration path) before any public disclosure.
 
+## Repository malware scan
+
+A compromised checkout can turn a normal `cargo build` into a key-stealer, so
+every push and pull request runs `scripts/malware_scan.py` (workflow:
+`.github/workflows/malware-scan.yml`). It looks for the content that a
+vulnerability scanner does not see:
+
+- committed binaries and executables,
+- bidirectional/zero-width Unicode control characters (trojan-source attacks),
+- long base64/hex blobs, downloads piped into a shell, and `eval` on decoded data,
+- install hooks and `build.rs` code that reaches the network,
+- Python import hijacks (`sitecustomize.py`, `.pth`),
+- untrusted GitHub event data interpolated into workflow `run:` blocks, and
+  actions that are not pinned to a full commit SHA (warning).
+
+Run it locally with `python3 scripts/malware_scan.py`; `--strict` makes
+warnings fail too. If a finding is legitimate, add a `path:rule` line with a
+reason to `.malware-scan-allowlist` and say why in the PR. Main is re-scanned
+weekly by schedule. This scan does not replace `cargo audit` for known
+RustSec advisories, and it is not a substitute for the private reporting
+process above.
+
 ## Audit status
 
 SplitStreamVault has **not** undergone an independent third-party security
